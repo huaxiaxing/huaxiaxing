@@ -1,0 +1,1253 @@
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>华夏星®China Star - 中国卓越酒店「星」能量</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Three.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <!-- GSAP 动画库 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.11.4/ScrollTrigger.min.js"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            DEFAULT: '#0B3D91', // 深蓝主色调
+                            light: '#1E56B0',
+                            dark: '#082C6A',
+                        },
+                        secondary: {
+                            DEFAULT: '#FFD700', // 金色
+                            light: '#FFDF33',
+                            dark: '#E6C200',
+                        },
+                        accent: {
+                            DEFAULT: '#FF6B00', // 橙色点缀
+                            light: '#FF8533',
+                            dark: '#E65C00',
+                        },
+                        dark: {
+                            DEFAULT: '#1A1A2E',
+                            light: '#2A2A42',
+                        },
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans SC', 'sans-serif'],
+                        serif: ['Noto Serif SC', 'serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@100;300;400;500;700;900&family=Noto+Serif+SC:wght@200;300;400;500;600;700;900&display=swap');
+        
+        html {
+            scroll-behavior: smooth;
+        }
+        
+        body {
+            font-family: 'Noto Sans SC', sans-serif;
+            overflow-x: hidden;
+        }
+        
+        .font-serif {
+            font-family: 'Noto Sans SC', sans-serif;
+        }
+        
+        /* 星空背景动画 */
+        #stars-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+        }
+        
+        /* 滚动进度条 */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 3px;
+            background: linear-gradient(to right, #FFD700, #FF6B00);
+            z-index: 100;
+            transition: width 0.2s ease;
+        }
+        
+        /* 导航菜单 */
+        .nav-link {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background-color: #FFD700;
+            transition: width 0.3s ease;
+        }
+        
+        .nav-link:hover::after {
+            width: 100%;
+        }
+        
+        /* 视差滚动效果 */
+        .parallax {
+            transition: transform 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        /* 图片悬停效果 */
+        .img-hover {
+            transition: transform 0.5s ease, box-shadow 0.5s ease;
+        }
+        
+        .img-hover:hover {
+            transform: scale(1.03);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        /* 品牌价值卡片 */
+        .value-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .value-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        
+        /* 品牌故事时间线 */
+        .timeline-item {
+            position: relative;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background-color: #FFD700;
+        }
+        
+        .timeline-dot {
+            position: absolute;
+            left: -9px;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background-color: #FFD700;
+            border: 4px solid #0B3D91;
+        }
+        
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .timeline-item::before {
+                left: 20px;
+            }
+            
+            .timeline-dot {
+                left: 11px;
+            }
+        }
+        
+        /* 滚动显示动画 */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* 按钮动画 */
+        .btn-primary {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: all 0.6s ease;
+        }
+        
+        .btn-primary:hover::before {
+            left: 100%;
+        }
+        
+        /* 品牌标志动画 */
+        .logo-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        /* 中国风装饰元素 */
+        .chinese-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23FFD700' fill-opacity='0.1'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+    <!-- 滚动进度条 -->
+    <div class="progress-bar" id="progressBar"></div>
+    
+    <!-- 导航栏 -->
+    <nav class="fixed top-0 left-0 w-full bg-white bg-opacity-95 shadow-md z-50 transition-all duration-300" id="navbar">
+        <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+            <a href="#" class="flex items-center">
+                <img src="https://p11-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/2dc3320d83fc4d79b68e1e19d3e4a3aa.png~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&amp;rcl=2026032319364675347D114061740C3314&amp;rrcfp=8a172a1a&amp;x-expires=1774870607&amp;x-signature=qUXg8uyUkXd29qHLs1XpJu%2FxVxE%3D" alt="华夏星酒店集团" class="h-16">
+            </a>
+            
+            <!-- 桌面导航 -->
+            <div class="hidden md:flex items-center space-x-8">
+                <a href="#home" class="nav-link font-medium">首页</a>
+                <a href="#about" class="nav-link font-medium">关于我们</a>
+                <a href="#values" class="nav-link font-medium">品牌价值</a>
+                <a href="#background" class="nav-link font-medium">创立背景</a>
+                <a href="#cooperation" class="nav-link font-medium">合作方式</a>
+                <a href="#contact" class="btn-primary bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-full transition duration-300">
+                    联系我们
+                </a>
+            </div>
+            
+            <!-- 移动端菜单按钮 -->
+            <button class="md:hidden text-gray-600 focus:outline-none" id="menuButton">
+                <i class="fas fa-bars text-2xl"></i>
+            </button>
+        </div>
+        
+        <!-- 移动端导航菜单 -->
+        <div class="md:hidden bg-white shadow-lg absolute w-full left-0 top-full transform -translate-y-full opacity-0 transition-all duration-300 invisible" id="mobileMenu">
+            <div class="container mx-auto px-4 py-3 flex flex-col space-y-4">
+                <a href="#home" class="py-2 border-b border-gray-100">首页</a>
+                <a href="#about" class="py-2 border-b border-gray-100">关于我们</a>
+                <a href="#values" class="py-2 border-b border-gray-100">品牌价值</a>
+                <a href="#background" class="py-2 border-b border-gray-100">创立背景</a>
+                <a href="#cooperation" class="py-2 border-b border-gray-100">合作方式</a>
+                <a href="#contact" class="bg-primary text-white px-6 py-2 rounded-full text-center">
+                    联系我们
+                </a>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 首页/英雄区 -->
+    <section id="home" class="relative h-screen flex items-center justify-center overflow-hidden">
+        <!-- 星空背景 -->
+        <canvas id="stars-canvas"></canvas>
+        
+        <!-- 背景图片 -->
+        <div class="absolute inset-0 z-0">
+            <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/27ffa03220824a9c873336d87d7b312e~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603231635354A79DACA1C3D32FFBC9F&amp;rrcfp=e75484ac&amp;x-expires=1774859739&amp;x-signature=ItI5ZBlb10XqAaHSNYIxhIeYYLE%3D" alt="城市夜景" class="w-full h-full object-cover opacity-80">
+            <div class="absolute inset-0 bg-gradient-to-b from-black/50 to-black/30"></div>
+        </div>
+        
+        <!-- 内容 -->
+        <div class="container mx-auto px-4 z-10 text-center pt-32 md:pt-48">
+            <div class="animate__animated animate__fadeInUp">
+                <p class="text-xl md:text-2xl text-white mb-8" style="font-weight: normal; font-size: 26px;">中国酒店「星」能量</p>
+                <div class="flex flex-col md:flex-row justify-center items-center space-y-4 md:space-y-0 md:space-x-6">
+                    <a href="#about" class="btn-primary bg-primary hover:bg-primary-dark text-white px-8 py-3 rounded-full text-lg font-medium transition duration-300">
+                        了解更多
+                    </a>
+                    <a href="#contact" class="bg-transparent border-2 border-white text-white px-8 py-3 rounded-full text-lg font-medium hover:bg-white hover:text-primary transition duration-300">
+                        联系我们
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 向下滚动指示 -->
+        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 z-10 animate-bounce">
+            <a href="#about" class="text-white">
+                <i class="fas fa-chevron-down text-2xl"></i>
+            </a>
+        </div>
+    </section>
+    
+    <!-- 品牌引言 -->
+    <section id="intro" class="py-24 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="max-w-2xl mx-auto fade-in">
+                <!-- 现代缩进式书信风格 -->
+                <div class="font-serif">
+                    <!-- 称呼 -->
+                    <p class="text-xl text-gray-800 font-medium mb-10"> @   尊敬的投资人：</p>
+                    
+                    <!-- 正文：首行缩进 -->
+                    <div class="space-y-6 text-gray-700 leading-relaxed pl-4">
+                        <p class="text-indent">当国际品牌的光环与国内巨头的规模让您倍感挤压——我们想请您思考一个更深层次的问题，一家酒店，真正能穿越周期的核心价值是什么？</p>
+                        
+                        <!-- 引用块 -->
+                        <blockquote class="pl-6 border-l-2 border-primary my-10 italic text-gray-600 not-italic">
+                            答案一定不是冰冷的硬件与标准化的服务，而是独一无二的品牌灵魂。
+                        </blockquote>
+                        
+                        <p class="text-indent">当前，行业正从"规模扩张"迈向"高质量发展"的新阶段，叠加文旅融合的黄金机遇与文化自信的国家叙事，品牌和文化特质所带来的辨识度、差异化优势与溢价能力愈发凸显。硬件终将陷入同质化，唯有品牌灵魂，才是破局的关键。</p>
+                        
+                        <p class="text-indent">当然，如果您已经做得很好，但是在"超越"这个目标上，仍有更大雄心，那么请回到中国优秀基因的沃土中，去挖掘足够打动人心的能量，"文化自信"这四个字，虽然看似宏大，但是在安定发展的时代里，沉淀着真实可见的价值增量。</p>
+                        
+                        <p class="text-indent text-primary font-medium mt-10">此刻，我们郑重呈递一份以超级品牌IP为引擎的解决方案、新质生产力——华夏星<sup>®</sup>China Star。以下将从品牌内核、创立背景与创新价值三大维度，为您详细呈现这个中国服务品牌的"星"可能——</p>
+                    </div>
+                    
+                    <!-- 签名与日期 -->
+                    <div class="mt-16 text-right pr-4">
+                        <p class="text-gray-800 font-medium">
+</p>
+                        <p class="text-gray-800 font-medium">
+</p>
+                        <p class="text-primary font-bold mt-6">
+</p>
+                        <p class="text-gray-500 text-sm mt-8">
+</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 关于我们 -->
+    <section id="about" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 font-serif">华夏星<sup>®</sup>China Star</h2>
+                <h3 class="text-2xl md:text-3xl font-bold mb-4 font-serif">星印象</h3>
+                <div class="w-24 h-1 bg-secondary mx-auto mb-6"></div>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                    一个根植中国、面向世界的卓越品牌，致力于成为中国文旅可信赖的价值标杆
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+                <div class="fade-in flex flex-col">
+                    <div class="bg-gradient-to-r from-primary/5 to-primary/10 p-8 rounded-lg mb-6 text-center">
+                        <h3 class="text-xl font-bold text-primary mb-4 text-left">华夏星<sup>®</sup>China Star 品牌内核</h3>
+                        <p class="text-secondary font-bold text-2xl mb-2 mt-4" style="font-size: 24px;">彰显自信 · 定位非凡 · 探索进取</p>
+                        <p class="text-gray-500 text-sm tracking-wider" style="font-size: 10px;">Embodying Confidence·Defining Excellence·Championing Exploration</p>
+                    </div>
+                    <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/34aa2e806a0c4d128f77c75c4e011e3b~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=20260323200220B8F88EF76BA939F6995C&amp;rrcfp=e75484ac&amp;x-expires=1774872143&amp;x-signature=px21z14g%2FImDpNQXZX%2FAKV7WGU0%3D" alt="华夏星酒店" class="w-full h-auto rounded-lg shadow-xl img-hover">
+                    <div class="grid grid-cols-2 gap-4 mt-6">
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                            <div class="text-primary font-bold text-3xl mb-1">300+</div>
+                            <div class="text-gray-500 text-sm">规划覆盖 300+地级行政区</div>
+                        </div>
+                        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+                            <div class="text-primary font-bold text-3xl mb-1">2800+</div>
+                            <div class="text-gray-500 text-sm">规划覆盖 2800+县级行政区</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="fade-in" style="transition-delay: 0.2s;">
+                    <h3 class="text-2xl font-bold mb-6 text-primary">中国星·国际范 </h3>
+                    <p class="text-gray-700 mb-6 leading-relaxed">
+                        它创造性融合两大核心元素：一是自带识别度的中国符号"华夏"，二是象征品质、闪耀、全球共识的世界通用元素"星"，两者共同构成法律保障完备、稀缺属性鲜明、场景适配灵活的品牌资产——生动诠释中国特色与国际气质，完整呈现"中国星·国际范"的独特魅力。
+                    </p>
+
+                    
+                    <div class="mt-8">
+                        <h4 class="text-xl font-bold mb-4">酒店应用表现</h4>
+                        <p class="text-gray-700 mb-4">
+                            设计采用"华夏星+业态/城市/合作品牌"及政商研学喜等主题风格的灵活命名体系，既能统一形象、强化认知，又能兼容存量酒店无损升级，实现多场景有序扩张。
+                        </p>
+                        <div class="flex flex-wrap gap-2 mt-4">
+                            <span class="bg-gray-100 text-primary px-3 py-1 rounded-full text-sm">华夏星酒店集团  China Star Hotel Group</span>
+                            <span class="bg-gray-100 text-primary px-3 py-1 rounded-full text-sm">华夏星酒店 China Star Hotel</span>
+                            <span class="bg-gray-100 text-primary px-3 py-1 rounded-full text-sm">华夏星国际酒店 China Star International Hotel</span>
+                            <span class="bg-gray-100 text-primary px-3 py-1 rounded-full text-sm">华夏星花园酒店 China Star Garden Hotel</span>
+                            <span class="bg-gray-100 text-primary px-3 py-1 rounded-full text-sm">华夏星酒店及度假村 China Star Hotel And Resorts</span>
+                            <span class="bg-gray-100 text-primary px-3 py-1 rounded-full text-sm">华夏星·北京国际酒店 China star ·Beijing International Hotel</span>
+                            <span class="bg-gray-100 text-primary px-3 py-1 rounded-full text-sm">华夏星·喜来登酒店 China Star· Sheraton Hotel</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 视频模块 -->
+    <section class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 font-serif">华夏星<sup>®</sup>China Star</h2>
+                <h3 class="text-2xl md:text-3xl font-bold mb-4 font-serif">品牌视频</h3>
+                <div class="w-24 h-1 bg-secondary mx-auto mb-6"></div>
+            </div>
+            <div class="max-w-4xl mx-auto">
+                <div class="relative w-full aspect-video bg-gray-900 rounded-xl overflow-hidden shadow-xl">
+                    <video class="w-full h-full object-cover" controls="" poster="https://p26-flow-imagex-download-sign.byteimg.com/tos-cn-i-a9rns2rl98/1dc44c9e5fc249eaa46adebd75d9d598.png~tplv-a9rns2rl98-24:720:720.png?lk3s=8e244e95&amp;rcl=20260328112714432023A2E6E636523F95&amp;rrcfp=8a172a1a&amp;x-expires=1775273234&amp;x-signature=F2Rym%2BmmauY6i6BUk87Of3UDUaM%3D">
+                        <source src="https://1302848665.vod-qcloud.com/8f7ca374vodsh1302848665/e26fd0d95145403721532559205/2JICTjhuga8A.mp4" type="video/mp4">
+                        您的浏览器不支持视频播放。
+                    </video>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 品牌价值 -->
+    <section id="values" class="py-20 bg-gray-50 chinese-pattern">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 font-serif">华夏星<sup>®</sup>China Star</h2>
+                <h3 class="text-2xl md:text-3xl font-bold mb-4 font-serif">核心价值</h3>
+                <div class="w-24 h-1 bg-secondary mx-auto mb-6"></div>
+                <div class="max-w-3xl mx-auto bg-white/80 backdrop-blur-sm p-8 rounded-xl shadow-sm border border-gray-100">
+                    <div class="font-serif space-y-6 text-gray-700">
+                        <p class="text-lg leading-relaxed text-center">
+                            高端的酒店价值升级，如何以最小的投入、实现最显著的改变？
+                        </p>
+                        
+                        <p class="text-xl italic text-primary text-center my-6">
+                            ——答案或许只有一个：品牌IP是统领。
+                        </p>
+                        
+                        <p class="leading-relaxed">
+                            以华夏星<sup>®</sup>China Star为战略支点——用"华夏"强化中国卓越底色，用"星"传递国际化品质，正是对这一时代趋势的精准回应。
+                        </p>
+                        
+                        <p class="leading-relaxed font-medium" style="font-size: 20px;">
+                            华夏星为您带来从内到外「5大核心价值」跃升：
+                        </p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative">
+                <!-- 装饰元素 -->
+                <div class="absolute -top-20 -right-20 w-64 h-64 bg-primary/5 rounded-full blur-3xl -z-10"></div>
+                <div class="absolute -bottom-40 -left-20 w-80 h-80 bg-secondary/5 rounded-full blur-3xl -z-10"></div>
+                
+                <!-- 价值卡片 1 -->
+                <div class="bg-white rounded-xl shadow-lg p-8 value-card fade-in border border-gray-100 hover:border-primary/20 group">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-all duration-300">
+                        <i class="fas fa-crown text-2xl text-primary group-hover:scale-110 transition-transform duration-300"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-primary" style="text-align: center; font-size: 22px;">可穿越周期的稀缺资产</h3>
+                    <p class="text-gray-700 mb-6">
+                        给投资人带来一个可穿越周期的战略资产，以轻资产撬动高价值，共享华夏星<sup>®</sup>的成长、增值红利。
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">稀缺文化宝矿，独特且高识别度</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">投资增长引擎，多元收益模式</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">资本化核心名片，提升整体估值</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 价值卡片 2 -->
+                <div class="bg-white rounded-xl shadow-lg p-8 value-card fade-in border border-gray-100 hover:border-primary/20 group" style="transition-delay: 0.2s;">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-all duration-300">
+                        <i class="fas fa-building text-2xl text-primary group-hover:scale-110 transition-transform duration-300"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-primary" style="text-align: center; font-size: 22px;">品牌IP星升级</h3>
+                    <p class="text-gray-700 mb-6">
+                        为您的酒店加冕一颗"中国星"，从根上构建以品牌为内核的顶级差异，实现从"高配硬件"到"价值高配"的转变。
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">商业模式升维，打造价值场域</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">加冕"超级符号"，双重品质承诺</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">根本的差异化道路，难以复制</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 价值卡片 3 -->
+                <div class="bg-white rounded-xl shadow-lg p-8 value-card fade-in border border-gray-100 hover:border-primary/20 group" style="transition-delay: 0.4s;">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-all duration-300">
+                        <i class="fas fa-users text-2xl text-primary group-hover:scale-110 transition-transform duration-300"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-primary" style="text-align: center; font-size: 22px;">团队星动力</h3>
+                    <p class="text-gray-700 mb-6">
+                        为您的团队注入品牌"星"动力，带来"思想→行动→结果"的星级跃升，建设自信、专业且具备文化服务意识的"明星"团队。
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">思想上：植入"中国卓越+国际品质"意识</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">行动上：提升职业素养与执行力</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">结果上：转化为客户卓越体验与高口碑</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 价值卡片 4 -->
+                <div class="bg-white rounded-xl shadow-lg p-8 value-card fade-in border border-gray-100 hover:border-primary/20 group" style="transition-delay: 0.6s;">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-all duration-300">
+                        <i class="fas fa-user-check text-2xl text-primary group-hover:scale-110 transition-transform duration-300"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-primary" style="text-align: center; font-size: 22px;">用户星礼遇</h3>
+                    <p class="text-gray-700 mb-6">
+                        为您的宾客带来不一样的体验和礼遇，创造"星相伴、一起成为卓越者"的高级情感互动，为宾客创造从"被动接受服务"到"主动成为品牌共建者"的非凡体验，构筑酒店的"好评神器"与口碑护城河。
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">体验星升级：打造独特文化体验</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">创造星礼遇：独特的会员形象和礼遇体系</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">价值共鸣：提升满意度和忠诚度</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 价值卡片 5 -->
+                <div class="bg-white rounded-xl shadow-lg p-8 value-card fade-in border border-gray-100 hover:border-primary/20 group" style="transition-delay: 0.8s;">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6 group-hover:bg-primary/20 transition-all duration-300">
+                        <i class="fas fa-rocket text-2xl text-primary group-hover:scale-110 transition-transform duration-300"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-primary" style="text-align: center; font-size: 22px;">星质生产力</h3>
+                    <p class="text-gray-700 mb-6">
+                        为产业生态注入"星"质生产力，以星IP为新质生产力，驱动产业高质量发展，实现从行业参与者到规则定义者的转变。
+                    </p>
+                    <ul class="space-y-3">
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">战略升级：提升行业话语权</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">营销穿透：打造流量"星"引擎</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-star text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-700">扩张动能：化身签约神器+品牌连接器</span>
+                        </li>
+                    </ul>
+                </div>
+                
+
+
+            </div>
+        
+    </div></section>
+    
+    <!-- 创立背景 -->
+    <section id="background" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 font-serif">华夏星<sup>®</sup>China Star</h2>
+                <h3 class="text-2xl md:text-3xl font-bold mb-4 font-serif">创立背景</h3>
+                <div class="w-24 h-1 bg-secondary mx-auto mb-6"></div>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">源于对"品牌·知识产权即核心资产"的坚定信念。历经近十年的战略布局，突破了商标确权的多重阻力与漫长周期，最终实现品牌构建初具雏形。近年来，中国品牌的发展、行业的深刻变革、国家战略的推进与一些列政策的持续加码，印证了这一方向的前瞻性——
+                    
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+                <!-- 左侧内容 -->
+                <div>
+                    <div class="mb-12 fade-in">
+                        <h3 class="text-2xl font-bold mb-6 text-primary">1.中国品牌发展规律与趋势</h3>
+                        <p class="text-gray-700 mb-4 leading-relaxed">
+                            中国经济发展，在走过量的扩张后，已经进入质的提升阶段，消费者对中国产品与服务的信任度持续增强，企业与市场的文化自信显著提升。
+                        </p>
+                        <p class="text-gray-700 leading-relaxed">
+                            中国品牌的发展显现出清晰路径：从无到有→从学习模仿到自主创新→由弱到强、再到行业引领；从广泛引进西方品牌的阶段，转向走自信独立、兼具中国特色与国际化的高质量发展道路。
+                        </p>
+                    </div>
+                    
+                    <div class="mb-12 fade-in" style="transition-delay: 0.3s;">
+                        <h3 class="text-2xl font-bold mb-6 text-primary">2.中国酒店行业现状</h3>
+                        <p class="text-gray-700 mb-4 leading-relaxed">
+                            当前，中国酒店业已形成"总量规模大、市场竞争卷、盈利空间窄"的行业基本盘，正处于从"规模扩张"迈向"高质量发展"的关键转型期。
+                        </p>
+                        <div class="bg-gray-50 p-6 rounded-lg border-l-4 border-primary mb-4">
+                            <h4 class="font-bold mb-2">核心痛点</h4>
+                            <ul class="space-y-2">
+                                <li class="flex items-start">
+                                    <i class="fas fa-exclamation-circle text-accent mt-1 mr-2"></i>
+                                    <span class="text-gray-700">整体市场格局：两极挤压，生存空间收窄</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-exclamation-circle text-accent mt-1 mr-2"></i>
+                                    <span class="text-gray-700">自身品牌短板：品牌力薄弱，缺乏核心竞争力</span>
+                                </li>
+                                <li class="flex items-start">
+                                    <i class="fas fa-exclamation-circle text-accent mt-1 mr-2"></i>
+                                    <span class="text-gray-700">现实经营压力：多维承压，利润与增值空间双压缩</span>
+                                </li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧内容 -->
+                <div>
+                    <h3 class="text-2xl font-bold mb-6 text-primary fade-in">3.顶层设计与政策支持</h3>
+                    
+                    <!-- 时间线 -->
+                    <div class="space-y-8 fade-in" style="transition-delay: 0.6s;">
+                        <!-- 时间线项目 1 -->
+                        <div class="timeline-item pl-8 md:pl-10">
+                            <div class="timeline-dot"></div>
+                            <div class="bg-gray-50 p-6 rounded-lg">
+                                <h4 class="font-bold text-lg mb-2">《国家发展改革委等部门关于新时代推进品牌建设的指导意见》(2022)</h4>
+                                <p class="text-gray-700">
+                                    该文件是针对服务业品牌发展制定的专项战略规划，明确提出要：培育服务业全国与区域品牌、积极推动中华文化元素融入中国品牌的顶层设计，为文旅酒店品牌的文化赋能之路奠定政策基础。
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- 时间线项目 2 -->
+                        <div class="timeline-item pl-8 md:pl-10">
+                            <div class="timeline-dot"></div>
+                            <div class="bg-gray-50 p-6 rounded-lg">
+                                <h4 class="font-bold text-lg mb-2">商务部等9部门发布《关于促进住宿业高质量发展的指导意见》(2025.9.30)</h4>
+                                <p class="text-gray-700">
+                                    该文件是由九部委印发的行业专项政策，明确住宿业从"规模扩张"到"品质升级"的转型核心，文件强调：加强品牌建设，鼓励住宿经营主体挖掘中华优秀传统文化，加强自主商标品牌布局与运用，打造国潮品牌，发展特色服务。
+                                </p>
+                            </div>
+                        </div>
+                        
+                        <!-- 时间线项目 3 -->
+                        <div class="timeline-item pl-8 md:pl-10">
+                            <div class="timeline-dot"></div>
+                            <div class="bg-gray-50 p-6 rounded-lg">
+                                <h4 class="font-bold text-lg mb-2">"十四五"与"十五五"规划的战略指引</h4>
+                                <p class="text-gray-700">
+                                    从《"十四五"旅游业发展规划》，到2026年3月"十五五"规划纲要发布，一系列连贯的战略部署——"推进文旅深度融合，推进旅游强国建设"——明确了将文旅融合提升至国家战略高度。同时，2026年政府工作报告首次提出"培育'中国服务'品牌"，将品牌化发展作为服务业升级的核心路径。
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    
+    <!-- 酒店展示 -->
+    <section class="py-20 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 font-serif">华夏星<sup>®</sup>China Star</h2>
+                <h3 class="text-2xl md:text-3xl font-bold mb-4 font-serif">酒店展示</h3>
+                <div class="w-24 h-1 bg-secondary mx-auto mb-6"></div>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">它巧妙平衡了传承与创新、文化厚度与现代表达，实现了"中国特色+国际化表达"核心定位的有机统一，完美适配高端酒店的价值重塑需求；其卓越融合性，也更有可能把分散的优质资源凝聚成一个整体，汇聚"星"能量，共筑一颗备受瞩目的"中国星"。
+                   
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- 酒店图片 1 -->
+                <div class="group fade-in">
+                    <div class="relative overflow-hidden rounded-lg shadow-lg">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/f6591abb0bf8438aa1a8c6ed21fa3957~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603281114571259D83A789BB5CD5EA3&amp;rrcfp=e75484ac&amp;x-expires=1775272500&amp;x-signature=0flQVhoNRlp8jGkuJHFIumap0NI%3D" alt="华夏星·北京花园酒店" class="w-full aspect-[3/2] object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
+                            <div class="p-4 text-white">
+                                <h3 class="text-lg font-bold">华夏星·北京花园酒店</h3>
+                                <p class="text-xs text-white/80">融合自然与现代的城市绿洲</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 酒店图片 2 -->
+                <div class="group fade-in" style="transition-delay: 0.1s;">
+                    <div class="relative overflow-hidden rounded-lg shadow-lg">
+                        <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/d130f4c04a20488ab8ed2eae70f983d1~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603241005472648292D1517AC34A698&amp;rrcfp=e75484ac&amp;x-expires=1774922753&amp;x-signature=8G%2Fjrzy35ptwYKXIaxnJehFEdy4%3D" alt="华夏星·上海国际酒店" class="w-full aspect-[3/2] object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
+                            <div class="p-4 text-white">
+                                <h3 class="text-lg font-bold">华夏星·上海国际酒店</h3>
+                                <p class="text-xs text-white/80">彰显国际品质的都市地标</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 酒店图片 3 -->
+                <div class="group fade-in" style="transition-delay: 0.2s;">
+                    <div class="relative overflow-hidden rounded-lg shadow-lg">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/62922380c24647e4aa7fe32bba714345~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=2026032410041374C76F3FEB792F2A7CFA&amp;rrcfp=e75484ac&amp;x-expires=1774922658&amp;x-signature=p%2BYv2u8hTHLVCBhTRBF4AIDIkPs%3D" alt="华夏星酒店" class="w-full aspect-[3/2] object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
+                            <div class="p-4 text-white">
+                                <h3 class="text-lg font-bold">华夏星酒店</h3>
+                                <p class="text-xs text-white/80">现代设计与传统文化的融合</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 酒店图片 4 -->
+                <div class="group fade-in" style="transition-delay: 0.3s;">
+                    <div class="relative overflow-hidden rounded-lg shadow-lg">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/bb6f75e0a6404122b6f8aa1ec2910203~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=2026032811153017686AF0E10F2BC00F3F&amp;rrcfp=e75484ac&amp;x-expires=1775272533&amp;x-signature=g9EM0t0beXMJimnhc2WdTDYm8mo%3D" alt="华夏星·北京国际酒店" class="w-full aspect-[3/2] object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
+                            <div class="p-4 text-white">
+                                <h3 class="text-lg font-bold">华夏星·北京国际酒店</h3>
+                                <p class="text-xs text-white/80">国际化服务与中国文化的结合</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+
+                
+                <!-- 酒店图片 5 -->
+                <div class="group fade-in" style="transition-delay: 0.4s;">
+                    <div class="relative overflow-hidden rounded-lg shadow-lg">
+                        <img src="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/90c92d660b0e4d82ab99d56f00539d42~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603281109481FEDBD32D3F5DE519C93&amp;rrcfp=e75484ac&amp;x-expires=1775272192&amp;x-signature=O9XcOSPRY8NPTEaIYDzYS0wMYVc%3D" alt="精致客房" class="w-full aspect-[3/2] object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
+                            <div class="p-4 text-white">
+                                <h3 class="text-lg font-bold">精致客房</h3>
+                                <p class="text-xs text-white/80">舒适奢华的休憩空间</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 酒店图片 6 -->
+                <div class="group fade-in" style="transition-delay: 0.5s;">
+                    <div class="relative overflow-hidden rounded-lg shadow-lg">
+                        <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/50b9934bef2b45feb39120f999fccda4~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603281107269A162C2AB24C9C59EC7F&amp;rrcfp=e75484ac&amp;x-expires=1775272051&amp;x-signature=YzBMFApvFEDlipcmItuD8MrdP6U%3D" alt="华夏星邮轮" class="w-full aspect-[3/2] object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end">
+                            <div class="p-4 text-white">
+                                <h3 class="text-lg font-bold">华夏星邮轮</h3>
+                                <p class="text-xs text-white/80">海上奢华体验新高度</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 合作方式 -->
+    <section id="cooperation" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 font-serif">合作方式</h2>
+                <div class="w-24 h-1 bg-secondary mx-auto mb-6"></div>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                    以品牌赋能为引擎、轻资产模式为路径，实现酒店的无损升级与价值提升
+                </p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- 合作方式 1 -->
+                <div class="bg-gray-50 rounded-xl p-8 shadow-lg fade-in">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-handshake text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-primary">品牌联名</h3>
+                    <p class="text-gray-700 mb-6">
+                        与现有酒店品牌进行联名合作，保留原有品牌特色的同时，注入华夏星<sup>®</sup>的品牌价值与文化内涵。
+                    </p>
+                    <ul class="space-y-2 mb-6">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                            <span class="text-gray-700">品牌标识共同呈现</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                            <span class="text-gray-700">共享会员体系与营销资源</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                            <span class="text-gray-700">文化体验与服务标准升级</span>
+                        </li>
+                    </ul>
+                    <a href="#contact" class="inline-block bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-full transition duration-300">
+                        了解详情
+                    </a>
+                </div>
+                
+                <!-- 合作方式 2 -->
+                <div class="bg-gray-50 rounded-xl p-8 shadow-lg fade-in" style="transition-delay: 0.3s;">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-building-columns text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-primary">品牌共建</h3>
+                    <p class="text-gray-700 mb-6">
+                        共同打造全新的酒店品牌，结合双方优势，创造独特的市场定位与品牌价值。
+                    </p>
+                    <ul class="space-y-2 mb-6">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                            <span class="text-gray-700">联合品牌战略规划</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                            <span class="text-gray-700">共同开发品牌标准与服务体系</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                            <span class="text-gray-700">资源共享与风险共担</span>
+                        </li>
+                    </ul>
+                    <a href="#contact" class="inline-block bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-full transition duration-300">
+                        了解详情
+                    </a>
+                </div>
+                
+                <!-- 合作方式 3 -->
+                <div class="bg-gray-50 rounded-xl p-8 shadow-lg fade-in" style="transition-delay: 0.6s;">
+                    <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                        <i class="fas fa-hand-holding-hand text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="text-xl font-bold mb-4 text-primary">独立授权</h3>
+                    <p class="text-gray-700 mb-6">
+                        授予酒店独立使用华夏星<sup>®</sup>品牌的权利，全面导入品牌标准与服务体系。
+                    </p>
+                    <ul class="space-y-2 mb-6">
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                            <span class="text-gray-700">独家品牌使用权</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                            <span class="text-gray-700">全面品牌标准导入</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                            <span class="text-gray-700">持续的品牌支持与培训</span>
+                        </li>
+                    </ul>
+                    <a href="#contact" class="inline-block bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-full transition duration-300">
+                        了解详情
+                    </a>
+                </div>
+            </div>
+            
+            <!-- 酒店展示 -->
+            <div class="mt-20 fade-in" style="transition-delay: 0.9s;">
+                <h3 class="text-2xl font-bold mb-8 text-center text-primary">华夏星<sup>®</sup>China Star 文旅场景</h3>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                    <div class="overflow-hidden rounded-lg shadow-md img-hover">
+                        <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/e0102f42b23541f88fa7c9fe4b610ff2~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603271235047E434ABAB6DC70F40997&amp;rrcfp=e75484ac&amp;x-expires=1775190905&amp;x-signature=Yii8cRFD48gAJlr3D6Y7sNHAyDI%3D" alt="华夏星酒店外观" class="w-full aspect-video object-cover">
+                    </div>
+                    <div class="overflow-hidden rounded-lg shadow-md img-hover">
+                        <img src="https://p3-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/ca1a609b4c5b41919f4b02aedb6f1fce~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603271238234F9A72B45519B3F73E1B&amp;rrcfp=e75484ac&amp;x-expires=1775191104&amp;x-signature=0eBBDjw3c4nwgGUReZcz8mA8bjc%3D" alt="华夏星酒店大堂" class="w-full aspect-video object-cover">
+                    </div>
+                    <div class="overflow-hidden rounded-lg shadow-md img-hover">
+                        <img src="https://p11-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/9e5832614f254b4d8c41da1c3ca550c0~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=202603271231286ABB0949895A963850D1&amp;rrcfp=e75484ac&amp;x-expires=1775190691&amp;x-signature=iitwUSSPn%2BBjx%2FM0eel8DuDdaGc%3D" alt="华夏星酒店客房" class="w-full aspect-video object-cover">
+                    </div>
+                    <div class="overflow-hidden rounded-lg shadow-md img-hover">
+                        <img src="https://p6-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/ecef159e76df4a19a14f3ccb21e2c648~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=2026032712331503AFB13CD619AE3AE482&amp;rrcfp=e75484ac&amp;x-expires=1775190799&amp;x-signature=JqQanMKKAaAhyxyGrwKD67DlmRk%3D" alt="华夏星酒店餐厅" class="w-full aspect-video object-cover">
+                    </div>
+                    <div class="overflow-hidden rounded-lg shadow-md img-hover">
+                        <img src="https://p26-flow-imagex-sign.byteimg.com/tos-cn-i-a9rns2rl98/rc/pc/code_assistant/00564ce6c94f466b95fc3b629dab4a76~tplv-a9rns2rl98-image.image?lk3s=8e244e95&amp;rcl=2026032712393323D797A1F3E3DE680E0C&amp;rrcfp=e75484ac&amp;x-expires=1775191175&amp;x-signature=fDoUEw060YkUbN%2FUOnbz85GewX0%3D" alt="华夏星酒店会议室" class="w-full aspect-video object-cover">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    
+    <!-- 联系我们 -->
+    <section id="contact" class="py-20 bg-primary text-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl md:text-4xl font-bold mb-4 font-serif">联系我们</h2>
+                <div class="w-24 h-1 bg-secondary mx-auto mb-6"></div>
+                <div class="text-left max-w-3xl mx-auto font-serif">
+                    <p class="text-lg text-white/80 leading-relaxed mb-4" style="text-align: center; font-size: 20px;">
+                        让中国服务更有底气——
+                    </p>
+                    <p class="text-lg text-white/80 leading-relaxed mb-6" style="text-align: justify; font-size: 18px;">
+                            如您对华夏星®China Star品牌合作感兴趣，欢迎与我们联系，期待与您携手，在酒店产业的星辰大海中领航前行，实现"单体品牌→区域品牌→国际标杆"的"星"升级，共享品牌发展"星"未来。
+                    </p>
+                    <p class="text-lg text-white/80 leading-relaxed font-medium" style="text-align: center; font-size: 19px; font-weight: normal;">
+                        探讨合作、获取更多资料，联络邮箱：STAR@CSCTG.COM
+                    </p>
+                </div>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-16">
+
+                
+
+            </div>
+        </div>
+    </section>
+    
+    <!-- 页脚 -->
+    <footer class="bg-dark text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
+                <!-- 品牌信息 -->
+                <div>
+                    <div class="mb-6">
+                        <div>
+                            <h3 class="text-xl font-bold">华夏星<sup>®</sup> China Star</h3>
+                        </div>
+                    </div>
+                    <p class="text-gray-400 mb-6">
+                        也是一种文化自信与探索进取的生活主张——它相信：每个人都有成为明星的梦想。 我们以文旅为载体，传递正能量，鼓励人们不断发掘自我潜能，在人生旅途中绽放属于自己的光芒。                  </p>
+                    <div class="flex space-x-4">
+                        <a href="#" class="text-gray-400 hover:text-secondary transition duration-300">
+                            <i class="fab fa-weixin"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition duration-300">
+                            <i class="fab fa-weibo"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition duration-300">
+                            <i class="fab fa-linkedin-in"></i>
+                        </a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition duration-300">
+                            <i class="fab fa-tiktok"></i>
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- 快速链接 -->
+                <div>
+                    <h3 class="text-lg font-bold mb-6">快速链接</h3>
+                    <ul class="space-y-3">
+                        <li><a href="#home" class="text-gray-400 hover:text-secondary transition duration-300">首页</a></li>
+                        <li><a href="#about" class="text-gray-400 hover:text-secondary transition duration-300">关于我们</a></li>
+                        <li><a href="#values" class="text-gray-400 hover:text-secondary transition duration-300">品牌价值</a></li>
+                        <li><a href="#background" class="text-gray-400 hover:text-secondary transition duration-300">创立背景</a></li>
+                        <li><a href="#cooperation" class="text-gray-400 hover:text-secondary transition duration-300">合作方式</a></li>
+                        <li><a href="#contact" class="text-gray-400 hover:text-secondary transition duration-300">联系我们</a></li>
+                    </ul>
+                </div>
+                
+                <!-- 联系方式 -->
+                <div>
+                    <h3 class="text-lg font-bold mb-6">公司地址</h3>
+                    <ul class="space-y-3">
+
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-400">北京市海淀区北四环西路9号21层华夏之星</span>
+                        </li>
+                        <li class="flex items-start">
+                            <i class="fas fa-map-marker-alt text-secondary mt-1 mr-3"></i>
+                            <span class="text-gray-400">河北省秦皇岛市北戴河喜来登酒店国际楼2层</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- 订阅 -->
+                <div>
+                    <h3 class="text-lg font-bold mb-6">订阅资讯</h3>
+                    <p class="text-gray-400 mb-4">
+                        订阅我们的资讯，获取最新品牌动态与行业洞察。
+                    </p>
+                    <form class="flex">
+                        <input type="email" placeholder="您的电子邮箱" class="px-4 py-2 rounded-l-lg w-full focus:outline-none text-gray-800">
+                        <button type="submit" class="bg-secondary hover:bg-secondary-dark text-primary px-4 py-2 rounded-r-lg transition duration-300">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="border-t border-gray-800 pt-8">
+                <div class="flex flex-col md:flex-row justify-between items-center">
+                    <p class="text-gray-400 text-sm mb-4 md:mb-0">
+                        © 华夏星文旅·华夏之星(北京)品牌管理有限公司. 保留所有权利.
+                    </p>
+                    <div class="flex space-x-6">
+                        <a href="#" class="text-gray-400 hover:text-secondary transition duration-300 text-sm">隐私政策</a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition duration-300 text-sm">使用条款</a>
+                        <a href="#" class="text-gray-400 hover:text-secondary transition duration-300 text-sm">网站地图</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+    
+    <!-- 返回顶部按钮 -->
+    <button id="backToTop" class="fixed bottom-8 right-8 bg-primary hover:bg-primary-dark text-white w-12 h-12 rounded-full flex items-center justify-center shadow-lg transition-all duration-300 opacity-0 invisible">
+        <i class="fas fa-chevron-up"></i>
+    </button>
+    
+    <script>
+        // 星空背景动画
+        function initStars() {
+            const canvas = document.getElementById('stars-canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // 设置canvas尺寸
+            function resizeCanvas() {
+                canvas.width = window.innerWidth;
+                canvas.height = window.innerHeight;
+            }
+            
+            resizeCanvas();
+            window.addEventListener('resize', resizeCanvas);
+            
+            // 创建星星
+            const stars = [];
+            const starCount = 200;
+            
+            for (let i = 0; i < starCount; i++) {
+                stars.push({
+                    x: Math.random() * canvas.width,
+                    y: Math.random() * canvas.height,
+                    radius: Math.random() * 1.5,
+                    opacity: Math.random(),
+                    speed: Math.random() * 0.05 + 0.01
+                });
+            }
+            
+            // 绘制星星
+            function drawStars() {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                
+                stars.forEach(star => {
+                    ctx.beginPath();
+                    ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 255, 255, ${star.opacity})`;
+                    ctx.fill();
+                    
+                    // 星星闪烁效果
+                    star.opacity += Math.sin(Date.now() * star.speed) * 0.01;
+                    star.opacity = Math.max(0.2, Math.min(1, star.opacity));
+                });
+                
+                requestAnimationFrame(drawStars);
+            }
+            
+            drawStars();
+        }
+        
+        // 滚动进度条
+        function initProgressBar() {
+            const progressBar = document.getElementById('progressBar');
+            
+            window.addEventListener('scroll', () => {
+                const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+                const scrollPercentage = (scrollTop / scrollHeight) * 100;
+                
+                progressBar.style.width = `${scrollPercentage}%`;
+            });
+        }
+        
+        // 导航栏滚动效果
+        function initNavbar() {
+            const navbar = document.getElementById('navbar');
+            const menuButton = document.getElementById('menuButton');
+            const mobileMenu = document.getElementById('mobileMenu');
+            
+            // 滚动时改变导航栏样式
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 50) {
+                    navbar.classList.add('py-2', 'shadow-lg');
+                    navbar.classList.remove('py-3');
+                } else {
+                    navbar.classList.add('py-3');
+                    navbar.classList.remove('py-2', 'shadow-lg');
+                }
+            });
+            
+            // 移动端菜单
+            menuButton.addEventListener('click', () => {
+                if (mobileMenu.classList.contains('invisible')) {
+                    mobileMenu.classList.remove('invisible', '-translate-y-full', 'opacity-0');
+                    mobileMenu.classList.add('translate-y-0', 'opacity-100');
+                } else {
+                    mobileMenu.classList.add('-translate-y-full', 'opacity-0');
+                    mobileMenu.classList.remove('translate-y-0', 'opacity-100');
+                    
+                    // 动画结束后添加invisible类
+                    setTimeout(() => {
+                        mobileMenu.classList.add('invisible');
+                    }, 300);
+                }
+            });
+            
+            // 点击移动端菜单项后关闭菜单
+            const mobileMenuItems = mobileMenu.querySelectorAll('a');
+            mobileMenuItems.forEach(item => {
+                item.addEventListener('click', () => {
+                    mobileMenu.classList.add('-translate-y-full', 'opacity-0');
+                    mobileMenu.classList.remove('translate-y-0', 'opacity-100');
+                    
+                    setTimeout(() => {
+                        mobileMenu.classList.add('invisible');
+                    }, 300);
+                });
+            });
+        }
+        
+        // 视差滚动效果
+        function initParallax() {
+            window.addEventListener('scroll', () => {
+                const scrolled = window.pageYOffset;
+                const parallaxElements = document.querySelectorAll('.parallax');
+                
+                parallaxElements.forEach(element => {
+                    const speed = element.getAttribute('data-speed') || 0.5;
+                    element.style.transform = `translateY(${scrolled * speed}px)`;
+                });
+            });
+        }
+        
+        // 滚动显示动画
+        function initScrollAnimation() {
+            const fadeElements = document.querySelectorAll('.fade-in');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+            
+            fadeElements.forEach(element => {
+                observer.observe(element);
+            });
+        }
+        
+        // 返回顶部按钮
+        function initBackToTop() {
+            const backToTopButton = document.getElementById('backToTop');
+            
+            window.addEventListener('scroll', () => {
+                if (window.scrollY > 300) {
+                    backToTopButton.classList.remove('opacity-0', 'invisible');
+                    backToTopButton.classList.add('opacity-100', 'visible');
+                } else {
+                    backToTopButton.classList.add('opacity-0');
+                    backToTopButton.classList.remove('opacity-100');
+                    
+                    setTimeout(() => {
+                        if (window.scrollY <= 300) {
+                            backToTopButton.classList.add('invisible');
+                        }
+                    }, 300);
+                }
+            });
+            
+            backToTopButton.addEventListener('click', () => {
+                window.scrollTo({
+                    top: 0,
+                    behavior: 'smooth'
+                });
+            });
+        }
+        
+        // 表单提交
+        function initForm() {
+            const contactForm = document.getElementById('contactForm');
+            
+            contactForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                
+                // 获取表单数据
+                const formData = new FormData(contactForm);
+                const formDataObj = {};
+                formData.forEach((value, key) => {
+                    formDataObj[key] = value;
+                });
+                
+                // 模拟表单提交
+                console.log('表单提交:', formDataObj);
+                
+                // 显示提交成功消息
+                alert('感谢您的留言，我们会尽快与您联系！');
+                contactForm.reset();
+            });
+        }
+        
+        // 平滑滚动
+        function initSmoothScroll() {
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    const targetId = this.getAttribute('href');
+                    const targetElement = document.querySelector(targetId);
+                    
+                    if (targetElement) {
+                        const navbarHeight = document.getElementById('navbar').offsetHeight;
+                        const targetPosition = targetElement.getBoundingClientRect().top + window.pageYOffset - navbarHeight;
+                        
+                        window.scrollTo({
+                            top: targetPosition,
+                            behavior: 'smooth'
+                        });
+                    }
+                });
+            });
+        }
+        
+        // 页面加载完成后初始化
+        document.addEventListener('DOMContentLoaded', () => {
+            initStars();
+            initProgressBar();
+            initNavbar();
+            initParallax();
+            initScrollAnimation();
+            initBackToTop();
+            initForm();
+            initSmoothScroll();
+
+        });
+
+
+    </script>
+
+
+</body></html>
